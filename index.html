@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave Application Form / ছুটির আবেদন ফরম</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#000;--line:#8a8a8a;--bar:#1f1f1f;color-scheme:only light}
+input,textarea{color:#000;caret-color:#000}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#d9d9d9;color:var(--ink);font-family:'Poppins','Noto Serif Bengali',sans-serif;font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;background:#000}
+.toolbar button,.toolbar label{font:500 13px 'Poppins','Noto Serif Bengali',sans-serif;background:#fff;color:#000;border:1px solid #fff;padding:8px 14px;cursor:pointer;border-radius:3px}
+.toolbar button.ghost,.toolbar label.ghost{background:#000;color:#fff}
+.toolbar button:focus-visible,.toolbar label:focus-within{outline:2px solid #fff;outline-offset:2px}
+.wrap{overflow-x:auto;padding:18px 8px}
+.page{width:210mm;height:297mm;margin:0 auto;background:#fff;padding:8mm 10mm;box-shadow:0 2px 14px rgba(0,0,0,.35);overflow:hidden}
+.head{display:grid;grid-template-columns:44mm 1fr 58mm;align-items:start;gap:4mm}
+.logo{position:relative;width:44mm;height:23mm;display:flex;align-items:center;justify-content:center;border:1.5px dashed #777;color:#555;font-size:11px;text-align:center;cursor:pointer;overflow:hidden}
+.logo.has{border-color:transparent}
+.logo img{max-width:100%;max-height:100%;object-fit:contain;display:none}
+.logo.has img{display:block}.logo.has span{display:none}
+.logo input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.title{text-align:center;padding-top:2mm}
+.title h1{margin:0;font-size:20px;font-weight:600;letter-spacing:.2px}
+.title h2{margin:1mm 0 0;font-size:18px;font-weight:700;font-family:'Noto Serif Bengali',serif}
+.meta{display:grid;gap:2.5mm;padding-top:1mm}
+.meta label{display:flex;align-items:flex-end;gap:2px;font-size:11.5px}
+.meta input{flex:1;min-width:0;border:0;border-bottom:1px solid #000}
+.to{margin:2.5mm 0 2mm;line-height:1.5}
+.to div{font-family:'Noto Serif Bengali',serif}
+.bar{background:var(--bar);color:#fff;font-weight:600;font-size:12.5px;padding:1.3mm 3mm}
+.grid,.dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.grid+.dates,.dates+.grid,.grid+.grid{border-top:0}
+.cell{min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:1.5mm 2.5mm;min-height:12.5mm;display:flex;flex-direction:column;gap:.5mm}
+.cell>span{font-size:12px;line-height:1.35}
+.full{grid-column:1/-1}
+input[type=text],textarea{width:100%;min-width:0;border:0;background:transparent;font:inherit;color:#000;padding:.5mm 0;outline:0;flex:1}
+textarea{resize:none;min-height:12mm}
+input[type=text]:focus,textarea:focus{background:#f0f0f0}
+.types{display:flex;flex-direction:row;flex-wrap:nowrap;gap:3mm;align-items:center;justify-content:space-between;min-height:9.5mm;white-space:nowrap}
+.types b{font-weight:600;font-size:12px}
+.types label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:11.5px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:13px;height:13px;border:1.3px solid #000;margin:0;position:relative;background:#fff}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:3px;top:0;width:4px;height:8px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.inline{display:flex;align-items:flex-end;gap:3px;margin-top:1.5mm}
+.inline input{border-bottom:1px solid #000}
+.dates .cell{min-height:16mm;justify-content:center}
+.sig{min-height:30mm;align-items:center;text-align:center;justify-content:space-between}
+.sig i{display:block;width:62%;border-top:1px solid #000}
+.sigbox{position:relative;width:62%;height:17mm;margin-top:auto;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sigbox img{max-width:100%;max-height:100%;object-fit:contain;display:none}
+.sigbox.has img{display:block}
+.sigbox em{font-size:10.5px;color:#777;font-style:normal;border:1.5px dashed #aaa;padding:2mm 3mm;line-height:1.4}
+.sigbox.has em{display:none}
+.sigbox input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.sigbox .x{display:none;position:absolute;top:0;right:0;z-index:2;border:1px solid #000;background:#fff;color:#000;font-size:11px;line-height:1;padding:3px 5px;cursor:pointer}
+.sigbox.has .x{display:block}
+.credit{text-align:center;color:#000;font-size:12px;line-height:1.8;padding:0 10px 22px}
+.credit a{color:#000;font-weight:600;text-decoration:underline;display:inline-flex;align-items:center;gap:5px}
+.credit svg{width:14px;height:14px;fill:#000}
+input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
+.blank input[type=text],.blank textarea{-webkit-text-fill-color:transparent}
+.blank .sigbox img{visibility:hidden}
+.note{font-style:italic;text-align:center;font-size:11px;padding:1.5mm 0}
+.foot{margin-top:2mm;line-height:1.5;font-size:11.5px}
+.foot p{margin:0;font-family:'Noto Serif Bengali',serif}
+.foot p:first-child{font-family:'Poppins','Noto Serif Bengali',sans-serif}
+/* print blank: hide every filled value, keep the layout */
+.blank input[type=text],.blank textarea{color:transparent}
+.blank input[type=checkbox]:checked::after{display:none}
+@page{size:A4 portrait;margin:0}
+@media print{
+ html,body{width:210mm;height:297mm;background:#fff;overflow:hidden}
+ .toolbar{display:none}
+ .wrap{padding:0;margin:0;overflow:visible}
+ .page{box-shadow:none;margin:0;width:210mm;height:297mm;max-height:297mm;padding:8mm 10mm;overflow:hidden;page-break-after:avoid;break-after:avoid}
+ .credit,.sigbox em,.sigbox .x{display:none!important}
+ .logo{border-color:transparent}
+ .logo:not(.has) span{display:none}
+ input[type=text]:focus,textarea:focus{background:transparent}
+}
+@media (max-width:520px){.toolbar button,.toolbar label{flex:1 1 44%;text-align:center}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+ <label class="ghost">Upload Logo / লোগো আপলোড<input type="file" id="logoFile" accept="image/*" hidden></label>
+ <button class="ghost" id="rmLogo">Remove Logo</button>
+ <button id="printFilled">Print Filled / পূরণসহ প্রিন্ট</button>
+ <button id="printBlank">Print Blank / খালি প্রিন্ট</button>
+ <button class="ghost" id="clearAll">Clear / মুছুন</button>
+</div>
+
+<div class="wrap"><div class="page" id="page">
+
+ <div class="head">
+  <div class="logo" id="logoBox" title="Click to upload logo">
+   <img id="logoImg" alt="Company logo"><span>Click to upload logo<br>লোগো আপলোড করুন</span>
+   <input type="file" id="logoFile2" accept="image/*" aria-label="Upload logo">
+  </div>
+  <div class="title"><h1>LEAVE APPLICATION FORM</h1><h2>ছুটির আবেদন ফরম</h2></div>
+  <div class="meta">
+   <label>Application No:<input type="text" data-k="appno"></label>
+   <label>Date:<input type="text" data-k="date"></label>
+  </div>
+ </div>
+
+ <div class="to"><div>বরাবর, চেয়ারম্যান</div><div>বিষয়: ছুটি চেয়ে আবেদন</div></div>
+
+ <div class="bar">1. EMPLOYEE DETAILS / কর্মচারীর বিবরণ</div>
+ <div class="grid">
+  <div class="cell"><span>Employee Name / কর্মচারীর নাম:</span><input type="text" data-k="name"></div>
+  <div class="cell"><span>Employee ID / আইডি নম্বর:</span><input type="text" data-k="eid"></div>
+  <div class="cell"><span>Designation / পদবী:</span><input type="text" data-k="desig"></div>
+  <div class="cell"><span>Department / বিভাগ:</span><input type="text" data-k="dept"></div>
+  <div class="cell"><span>Contact Number / মোবাইল নম্বর:</span><input type="text" data-k="phone"></div>
+  <div class="cell"><span>Application Date / আবেদনের তারিখ:</span><input type="text" data-k="adate"></div>
+ </div>
+
+ <div class="bar" style="margin-top:2.5mm">2. LEAVE DETAILS / ছুটির বিবরণ</div>
+ <div class="grid">
+  <div class="cell full types">
+   <b>Leave Type / ছুটির ধরন:</b>
+   <label><input type="checkbox" data-k="t1"> Casual / নৈমিত্তিক</label>
+   <label><input type="checkbox" data-k="t2"> Sick / চিকিৎসাজনিত</label>
+   <label><input type="checkbox" data-k="t3"> Emergency / জরুরি</label>
+   <label><input type="checkbox" data-k="t4"> Other / অন্যান্য</label>
+  </div>
+ </div>
+ <div class="dates">
+  <div class="cell"><div class="inline"><span>Start Date / ছুটির শুরু:</span><input type="text" data-k="start"></div></div>
+  <div class="cell"><div class="inline"><span>End Date / ছুটির শেষ:</span><input type="text" data-k="end"></div><div class="inline"><span>Total Days / মোট দিনসংখ্যা:</span><input type="text" data-k="days"></div></div>
+ </div>
+ <div class="grid"><div class="cell full" style="min-height:22mm"><span>Reason for Leave / ছুটির কারণ:</span><textarea data-k="reason" rows="3"></textarea></div></div>
+
+ <div class="bar" style="margin-top:2.5mm">3. WORK HANDOVER &amp; BACKUP PLAN / কাজের হস্তান্তর ও ব্যাকআপ পরিকল্পনা</div>
+ <div class="grid">
+  <div class="cell"><span>Backup Person Name / বিকল্প কর্মীর নাম:</span><input type="text" data-k="bname"></div>
+  <div class="cell"><span>Handover Date / হস্তান্তরের তারিখ:</span><input type="text" data-k="hdate"></div>
+  <div class="cell"><span>Duties Handover To / কাজ হস্তান্তর করা হলো:</span><input type="text" data-k="hto"></div>
+  <div class="cell"><span>Backup Person Signature (Consent) / বিকল্প কর্মীর স্বাক্ষর (সম্মতি):</span><input type="text" data-k="bsig"></div>
+ </div>
+ <div class="note">Please complete all sections before submitting. / দয়া করে সকল অংশ পূরণ করে জমা দিন।</div>
+
+ <div class="bar">4. AUTHORIZATION &amp; APPROVAL / কর্তৃপক্ষের অনুমোদন ও স্বাক্ষর</div>
+ <div class="grid">
+  <div class="cell sig"><span>Applicant / আবেদনকারী</span>
+   <div class="sigbox" data-sig="sig1"><img alt="Applicant signature"><em>Click to upload signature<br>স্বাক্ষর আপলোড করুন</em><input type="file" accept="image/*" aria-label="Upload applicant signature"><button type="button" class="x" title="Remove signature">✕</button></div>
+   <i></i><span>Signature &amp; Date / স্বাক্ষর ও তারিখ</span></div>
+  <div class="cell sig"><span>HR Department / Admin / এইচআর / প্রশাসন</span>
+   <div class="sigbox" data-sig="sig2"><img alt="HR signature"><em>Click to upload signature<br>স্বাক্ষর আপলোড করুন</em><input type="file" accept="image/*" aria-label="Upload HR signature"><button type="button" class="x" title="Remove signature">✕</button></div>
+   <i></i><span>Signature &amp; Date / স্বাক্ষর ও তারিখ</span></div>
+ </div>
+
+ <div class="foot">
+  <p>NOTE / দ্রষ্টব্য: Leave application must be submitted at least 2 working days in advance (except emergency).</p>
+  <p>জরুরি অবস্থা ব্যতীত ছুটি শুরুর কমপক্ষে ২ কার্যদিবস পূর্বে আবেদন জমা দিতে হবে।</p>
+ </div>
+</div></div>
+
+<footer class="credit">
+ <div>© 2026 LEAVE FORM BY NAEEMZ | All Right Reserved.</div>
+ <div>Created by | <a href="https://www.facebook.com/naeemdaprince" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>Naeem Nahiyan</a></div>
+</footer>
+
+<script>
+(function(){
+ var KEY='leaveForm313', LOGO='leaveLogo313';
+ var fields=[].slice.call(document.querySelectorAll('[data-k]'));
+ var box=document.getElementById('logoBox'), img=document.getElementById('logoImg');
+ function save(){
+  try{var d={};fields.forEach(function(f){d[f.dataset.k]=f.type==='checkbox'?f.checked:f.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+ }
+ function load(){
+  try{
+   var d=JSON.parse(localStorage.getItem(KEY)||'{}');
+   fields.forEach(function(f){if(f.dataset.k in d){if(f.type==='checkbox')f.checked=d[f.dataset.k];else f.value=d[f.dataset.k]}});
+   var l=localStorage.getItem(LOGO); if(l)setLogo(l);
+  }catch(e){}
+ }
+ function setLogo(src){img.src=src;box.classList.add('has')}
+ function clearLogo(){img.removeAttribute('src');box.classList.remove('has');try{localStorage.removeItem(LOGO)}catch(e){}}
+ function readLogo(file){
+  if(!file)return;
+  var r=new FileReader();
+  r.onload=function(){
+   var im=new Image();
+   im.onload=function(){
+    var s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*s;c.height=im.height*s;
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    var url=c.toDataURL('image/png');
+    setLogo(url);try{localStorage.setItem(LOGO,url)}catch(e){}
+   };
+   im.src=r.result;
+  };
+  r.readAsDataURL(file);
+ }
+ fields.forEach(function(f){f.addEventListener('input',save);f.addEventListener('change',save)});
+ document.getElementById('logoFile').addEventListener('change',function(e){readLogo(e.target.files[0]);e.target.value=''});
+ document.getElementById('logoFile2').addEventListener('change',function(e){readLogo(e.target.files[0]);e.target.value=''});
+ document.getElementById('rmLogo').addEventListener('click',clearLogo);
+ document.getElementById('printFilled').addEventListener('click',function(){window.print()});
+ function unblank(){document.body.classList.remove('blank')}
+ document.getElementById('printBlank').addEventListener('click',function(){
+  document.body.classList.add('blank');
+  setTimeout(function(){window.print();setTimeout(unblank,1500)},50);
+ });
+ window.addEventListener('afterprint',unblank);
+ window.addEventListener('focus',unblank);
+ document.addEventListener('pointerdown',unblank);
+ document.addEventListener('keydown',unblank);
+ fields.forEach(function(f){f.addEventListener('focus',unblank)});
+ /* signatures */
+ [].forEach.call(document.querySelectorAll('.sigbox'),function(sb){
+  var k='leaveSig313_'+sb.dataset.sig, im=sb.querySelector('img'), inp=sb.querySelector('input');
+  function show(s){im.src=s;sb.classList.add('has')}
+  function hide(){im.removeAttribute('src');sb.classList.remove('has');try{localStorage.removeItem(k)}catch(e){}}
+  try{var s=localStorage.getItem(k);if(s)show(s)}catch(e){}
+  inp.addEventListener('change',function(e){
+   var file=e.target.files[0];if(!file)return;
+   var r=new FileReader();
+   r.onload=function(){
+    var i=new Image();
+    i.onload=function(){
+     var sc=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');
+     c.width=i.width*sc;c.height=i.height*sc;
+     c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+     var u=c.toDataURL('image/png');show(u);try{localStorage.setItem(k,u)}catch(x){}
+    };
+    i.src=r.result;
+   };
+   r.readAsDataURL(file);e.target.value='';
+  });
+  sb.querySelector('.x').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();hide()});
+ });
+ document.getElementById('clearAll').addEventListener('click',function(){
+  if(!confirm('Clear all fields? / সব ঘর মুছে ফেলবেন?'))return;
+  fields.forEach(function(f){if(f.type==='checkbox')f.checked=false;else f.value=''});save();
+ });
+ load();
+})();
+</script>
+</body>
+</html>
