@@ -84,7 +84,35 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
  .logo:not(.has) span{display:none}
  input[type=text]:focus,textarea:focus{background:transparent}
 }
-@media (max-width:520px){.toolbar button,.toolbar label{flex:1 1 44%;text-align:center}}
+@media screen and (max-width:840px){
+ .wrap{padding:12px 10px;overflow-x:hidden}
+ .page{width:100%;max-width:100%;height:auto;min-height:0;overflow:visible;padding:16px 14px}
+ .head{grid-template-columns:120px 1fr 180px;gap:12px}
+ .logo{width:100%;height:76px}
+ .bar{font-size:12px;padding:7px 10px}
+ .types{flex-wrap:wrap;white-space:normal;justify-content:flex-start;gap:8px 14px;min-height:0;padding-top:8px;padding-bottom:8px}
+ .types b{width:100%}
+}
+@media screen and (max-width:600px){
+ .toolbar{padding:8px;gap:6px}
+ .toolbar button,.toolbar label{flex:1 1 46%;text-align:center;font-size:12px;padding:8px 10px}
+ .page{padding:12px 10px}
+ .head{grid-template-columns:1fr;gap:10px;justify-items:center}
+ .logo{width:150px;height:76px}
+ .title{padding-top:0}
+ .title h1{font-size:18px}
+ .title h2{font-size:16px}
+ .meta{width:100%;gap:8px}
+ .grid,.dates{grid-template-columns:1fr}
+ .cell{min-height:0;padding:8px 10px;gap:4px}
+ .dates .cell{min-height:0}
+ .inline{flex-wrap:wrap;margin-top:4px}
+ .inline input{min-width:120px}
+ input[type=text],textarea{font-size:16px;padding:4px 0}
+ .sig{min-height:120px}
+ .sigbox{width:80%;max-width:220px;height:66px}
+ .sig i{width:80%;max-width:220px}
+}
 </style>
 </head>
 <body>
