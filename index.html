@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{--ink:#000;--line:#8a8a8a;--bar:#1f1f1f;color-scheme:only light}
 input,textarea{color:#000;caret-color:#000}
@@ -17,8 +19,9 @@ body{background:#d9d9d9;color:var(--ink);font-family:'Poppins','Noto Serif Benga
 .toolbar button,.toolbar label{font:500 13px 'Poppins','Noto Serif Bengali',sans-serif;background:#fff;color:#000;border:1px solid #fff;padding:8px 14px;cursor:pointer;border-radius:3px}
 .toolbar button.ghost,.toolbar label.ghost{background:#000;color:#fff}
 .toolbar button:focus-visible,.toolbar label:focus-within{outline:2px solid #fff;outline-offset:2px}
-.wrap{overflow-x:auto;padding:18px 8px}
-.page{width:210mm;height:297mm;margin:0 auto;background:#fff;padding:8mm 10mm;box-shadow:0 2px 14px rgba(0,0,0,.35);overflow:hidden}
+.wrap{padding:14px 8px;display:flex;justify-content:center;overflow-x:hidden}
+.sheet-wrap{position:relative;margin:0 auto}
+.page{width:210mm;height:297mm;margin:0 auto;background:#fff;padding:8mm 10mm;box-shadow:0 2px 14px rgba(0,0,0,.35);overflow:hidden;transform-origin:top left}
 .head{display:grid;grid-template-columns:44mm 1fr 58mm;align-items:start;gap:4mm}
 .logo{position:relative;width:44mm;height:23mm;display:flex;align-items:center;justify-content:center;border:1.5px dashed #777;color:#555;font-size:11px;text-align:center;cursor:pointer;overflow:hidden}
 .logo.has{border-color:transparent}
@@ -77,41 +80,17 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
 @media print{
  html,body{width:210mm;height:297mm;background:#fff;overflow:hidden}
  .toolbar{display:none}
- .wrap{padding:0;margin:0;overflow:visible}
- .page{box-shadow:none;margin:0;width:210mm;height:297mm;max-height:297mm;padding:8mm 10mm;overflow:hidden;page-break-after:avoid;break-after:avoid}
+ .wrap{display:block;padding:0;margin:0;overflow:visible}
+ .sheet-wrap{width:auto!important;height:auto!important;margin:0!important}
+ .page{transform:none!important;box-shadow:none;margin:0;width:210mm;height:297mm;max-height:297mm;padding:8mm 10mm;overflow:hidden;page-break-after:avoid;break-after:avoid}
  .credit,.sigbox em,.sigbox .x{display:none!important}
  .logo{border-color:transparent}
  .logo:not(.has) span{display:none}
  input[type=text]:focus,textarea:focus{background:transparent}
 }
-@media screen and (max-width:840px){
- .wrap{padding:12px 10px;overflow-x:hidden}
- .page{width:100%;max-width:100%;height:auto;min-height:0;overflow:visible;padding:16px 14px}
- .head{grid-template-columns:120px 1fr 180px;gap:12px}
- .logo{width:100%;height:76px}
- .bar{font-size:12px;padding:7px 10px}
- .types{flex-wrap:wrap;white-space:normal;justify-content:flex-start;gap:8px 14px;min-height:0;padding-top:8px;padding-bottom:8px}
- .types b{width:100%}
-}
-@media screen and (max-width:600px){
+@media screen and (max-width:640px){
  .toolbar{padding:8px;gap:6px}
  .toolbar button,.toolbar label{flex:1 1 46%;text-align:center;font-size:12px;padding:8px 10px}
- .page{padding:12px 10px}
- .head{grid-template-columns:1fr;gap:10px;justify-items:center}
- .logo{width:150px;height:76px}
- .title{padding-top:0}
- .title h1{font-size:18px}
- .title h2{font-size:16px}
- .meta{width:100%;gap:8px}
- .grid,.dates{grid-template-columns:1fr}
- .cell{min-height:0;padding:8px 10px;gap:4px}
- .dates .cell{min-height:0}
- .inline{flex-wrap:wrap;margin-top:4px}
- .inline input{min-width:120px}
- input[type=text],textarea{font-size:16px;padding:4px 0}
- .sig{min-height:120px}
- .sigbox{width:80%;max-width:220px;height:66px}
- .sig i{width:80%;max-width:220px}
 }
 </style>
 </head>
@@ -121,10 +100,11 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
  <button class="ghost" id="rmLogo">Remove Logo</button>
  <button id="printFilled">Print Filled / পূরণসহ প্রিন্ট</button>
  <button id="printBlank">Print Blank / খালি প্রিন্ট</button>
+ <button id="savePdf">Save PDF / পিডিএফ সেভ</button>
  <button class="ghost" id="clearAll">Clear / মুছুন</button>
 </div>
 
-<div class="wrap"><div class="page" id="page">
+<div class="wrap"><div class="sheet-wrap" id="sheetWrap"><div class="page" id="page">
 
  <div class="head">
   <div class="logo" id="logoBox" title="Click to upload logo">
@@ -189,7 +169,7 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
   <p>NOTE / দ্রষ্টব্য: Leave application must be submitted at least 2 working days in advance (except emergency).</p>
   <p>জরুরি অবস্থা ব্যতীত ছুটি শুরুর কমপক্ষে ২ কার্যদিবস পূর্বে আবেদন জমা দিতে হবে।</p>
  </div>
-</div></div>
+</div></div></div>
 
 <footer class="credit">
  <div>© 2026 LEAVE FORM BY NAEEMZ | All Right Reserved.</div>
@@ -271,7 +251,88 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
   if(!confirm('Clear all fields? / সব ঘর মুছে ফেলবেন?'))return;
   fields.forEach(function(f){if(f.type==='checkbox')f.checked=false;else f.value=''});save();
  });
+ /* Fit full A4 sheet proportionally on mobile/tablet */
+ var sheetWrap=document.getElementById('sheetWrap'), page=document.getElementById('page');
+ function fitPage(){
+  if(!page||!sheetWrap)return;
+  page.style.transform='';
+  sheetWrap.style.width='';
+  sheetWrap.style.height='';
+  var pw=page.offsetWidth, ph=page.offsetHeight;
+  var avail=Math.max(240, document.documentElement.clientWidth-16);
+  var s=Math.min(1, avail/pw);
+  if(s<0.999){
+   page.style.transform='scale('+s+')';
+   sheetWrap.style.width=Math.round(pw*s)+'px';
+   sheetWrap.style.height=Math.round(ph*s)+'px';
+  }
+ }
+ window.addEventListener('resize',fitPage);
+ window.addEventListener('orientationchange',function(){setTimeout(fitPage,120)});
+ /* Direct PDF download (works on mobile & desktop) */
+ var pdfBtn=document.getElementById('savePdf');
+ pdfBtn.addEventListener('click',function(){
+  if(!window.html2canvas||!window.jspdf){window.print();return;}
+  var origLabel=pdfBtn.textContent;
+  pdfBtn.disabled=true;
+  pdfBtn.textContent='Saving PDF... / তৈরি হচ্ছে...';
+  var host=document.createElement('div');
+  host.style.cssText='position:fixed;left:-99999px;top:0;width:210mm;height:297mm;background:#fff;z-index:-1;';
+  var clone=page.cloneNode(true);
+  clone.style.transform='none';
+  clone.style.boxShadow='none';
+  clone.style.margin='0';
+  var oInputs=page.querySelectorAll('input[type=text],textarea');
+  var cInputs=clone.querySelectorAll('input[type=text],textarea');
+  for(var i=0;i<oInputs.length;i++){
+   var oi=oInputs[i], ci=cInputs[i], cs=window.getComputedStyle(oi);
+   var div=document.createElement('div');
+   div.textContent=oi.value||'';
+   div.style.cssText='width:'+cs.width+';min-height:'+cs.height+';font:'+cs.font+';color:#000;padding:'+cs.padding+';border-bottom:'+cs.borderBottom+';flex:'+cs.flex+';min-width:0;white-space:'+(oi.tagName==='TEXTAREA'?'pre-wrap':'nowrap')+';overflow:hidden;word-break:break-word;line-height:'+cs.lineHeight+';';
+   ci.parentNode.replaceChild(div,ci);
+  }
+  var oChecks=page.querySelectorAll('input[type=checkbox]');
+  var cChecks=clone.querySelectorAll('input[type=checkbox]');
+  for(var j=0;j<oChecks.length;j++){
+   var oc=oChecks[j], cc=cChecks[j];
+   var sp=document.createElement('span');
+   sp.style.cssText='display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border:1.3px solid #000;background:#fff;flex-shrink:0;';
+   if(oc.checked){
+    sp.innerHTML='<svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 6.5 L4.8 9.2 L10 3" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+   }
+   cc.parentNode.replaceChild(sp,cc);
+  }
+  [].forEach.call(clone.querySelectorAll('.sigbox em,.sigbox .x'),function(el){el.style.display='none'});
+  var cLogo=clone.querySelector('.logo');
+  if(cLogo){
+   cLogo.style.borderColor='transparent';
+   if(!cLogo.classList.contains('has')){
+    var ls=cLogo.querySelector('span');if(ls)ls.style.display='none';
+   }
+  }
+  host.appendChild(clone);
+  document.body.appendChild(host);
+  var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+  ready.then(function(){
+   return window.html2canvas(clone,{scale:2,useCORS:true,backgroundColor:'#ffffff',width:clone.offsetWidth,height:clone.offsetHeight,windowWidth:clone.offsetWidth,windowHeight:clone.offsetHeight});
+  }).then(function(canvas){
+   var img=canvas.toDataURL('image/png');
+   var PDF=window.jspdf.jsPDF;
+   var pdf=new PDF({orientation:'p',unit:'mm',format:'a4',compress:true});
+   pdf.addImage(img,'PNG',0,0,210,297);
+   var nm=(document.querySelector('[data-k="name"]')||{}).value||'';
+   var fn='Leave-Application'+(nm.trim()?'-'+nm.trim().replace(/[^a-zA-Z0-9_-]+/g,'_'):'')+'.pdf';
+   pdf.save(fn);
+  }).catch(function(){
+   window.print();
+  }).finally(function(){
+   if(host.parentNode)host.parentNode.removeChild(host);
+   pdfBtn.disabled=false;
+   pdfBtn.textContent=origLabel;
+  });
+ });
  load();
+ fitPage();
 })();
 </script>
 </body>
