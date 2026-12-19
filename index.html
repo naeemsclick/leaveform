@@ -214,10 +214,25 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
  document.getElementById('logoFile2').addEventListener('change',function(e){readLogo(e.target.files[0]);e.target.value=''});
  document.getElementById('rmLogo').addEventListener('click',clearLogo);
  var BASE_TITLE=document.title;
+ function formatNumericDate(raw){
+  if(!raw)return '';
+  var bn={'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+  var s=raw.trim().replace(/[০-৯]/g,function(c){return bn[c]});
+  if(/[a-zA-Z]/.test(s)){
+   var d=new Date(s);
+   if(!isNaN(d.getTime())){
+    var dd=('0'+d.getDate()).slice(-2), mm=('0'+(d.getMonth()+1)).slice(-2), yy=d.getFullYear();
+    return dd+'-'+mm+'-'+yy;
+   }
+  }
+  return s.replace(/[\\/.\s]+/g,'-').replace(/[\\/:*?"<>|]+/g,'').replace(/^-+|-+$/g,'');
+ }
  function getPdfTitle(){
+  var rawDt=(document.querySelector('[data-k="adate"]')||{}).value||(document.querySelector('[data-k="date"]')||{}).value||'';
+  var dt=formatNumericDate(rawDt);
   var nm=(document.querySelector('[data-k="name"]')||{}).value||'';
   var clean=nm.trim().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'-');
-  return 'Leave-Application'+(clean?'-'+clean:'');
+  return (dt?dt+'-':'')+'Leave-Application'+(clean?'-'+clean:'');
  }
  document.getElementById('printFilled').addEventListener('click',function(){
   document.title=getPdfTitle();
