@@ -43,7 +43,7 @@ body{background:#d9d9d9;color:var(--ink);font-family:'Poppins','Noto Serif Benga
 .cell>span{font-size:12px;line-height:1.35}
 .full{grid-column:1/-1}
 input[type=text],textarea{width:100%;min-width:0;border:0;background:transparent;font:inherit;color:#000;padding:.5mm 0;outline:0;flex:1}
-textarea{resize:none;min-height:12mm}
+textarea{resize:none;min-height:26mm}
 input[type=text]:focus,textarea:focus{background:#f0f0f0}
 .types{display:flex;flex-direction:row;flex-wrap:nowrap;gap:3mm;align-items:center;justify-content:space-between;min-height:9.5mm;white-space:nowrap}
 .types b{font-weight:600;font-size:12px}
@@ -144,7 +144,7 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
   <div class="cell"><div class="inline"><span>Start Date / ছুটির শুরু:</span><input type="text" data-k="start"></div></div>
   <div class="cell"><div class="inline"><span>End Date / ছুটির শেষ:</span><input type="text" data-k="end"></div><div class="inline"><span>Total Days / মোট দিনসংখ্যা:</span><input type="text" data-k="days"></div></div>
  </div>
- <div class="grid"><div class="cell full" style="min-height:22mm"><span>Reason for Leave / ছুটির কারণ:</span><textarea data-k="reason" rows="3"></textarea></div></div>
+ <div class="grid"><div class="cell full" style="min-height:36mm"><span>Reason for Leave / ছুটির কারণ:</span><textarea data-k="reason" rows="5"></textarea></div></div>
 
  <div class="bar" style="margin-top:2.5mm">3. WORK HANDOVER &amp; BACKUP PLAN / কাজের হস্তান্তর ও ব্যাকআপ পরিকল্পনা</div>
  <div class="grid">
@@ -333,6 +333,7 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
  });
  load();
  fitPage();
+ if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fitPage)}
 })();
 </script>
 </body>
