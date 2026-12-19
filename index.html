@@ -213,9 +213,19 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
  document.getElementById('logoFile').addEventListener('change',function(e){readLogo(e.target.files[0]);e.target.value=''});
  document.getElementById('logoFile2').addEventListener('change',function(e){readLogo(e.target.files[0]);e.target.value=''});
  document.getElementById('rmLogo').addEventListener('click',clearLogo);
- document.getElementById('printFilled').addEventListener('click',function(){window.print()});
- function unblank(){document.body.classList.remove('blank')}
+ var BASE_TITLE=document.title;
+ function getPdfTitle(){
+  var nm=(document.querySelector('[data-k="name"]')||{}).value||'';
+  var clean=nm.trim().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'-');
+  return 'Leave-Application'+(clean?'-'+clean:'');
+ }
+ document.getElementById('printFilled').addEventListener('click',function(){
+  document.title=getPdfTitle();
+  window.print();
+ });
+ function unblank(){document.body.classList.remove('blank');document.title=BASE_TITLE}
  document.getElementById('printBlank').addEventListener('click',function(){
+  document.title='Leave-Application-Blank';
   document.body.classList.add('blank');
   setTimeout(function(){window.print();setTimeout(unblank,1500)},50);
  });
@@ -320,9 +330,7 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
    var PDF=window.jspdf.jsPDF;
    var pdf=new PDF({orientation:'p',unit:'mm',format:'a4',compress:true});
    pdf.addImage(img,'PNG',0,0,210,297);
-   var nm=(document.querySelector('[data-k="name"]')||{}).value||'';
-   var fn='Leave-Application'+(nm.trim()?'-'+nm.trim().replace(/[^a-zA-Z0-9_-]+/g,'_'):'')+'.pdf';
-   pdf.save(fn);
+   pdf.save(getPdfTitle()+'.pdf');
   }).catch(function(){
    window.print();
   }).finally(function(){
