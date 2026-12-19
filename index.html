@@ -108,6 +108,7 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
  <button id="printFilled">Print Filled / পূরণসহ প্রিন্ট</button>
  <button id="printBlank">Print Blank / খালি প্রিন্ট</button>
  <button id="savePdf">Save PDF / পিডিএফ সেভ</button>
+ <button id="installApp" hidden>Install App / অ্যাপ ইনস্টল</button>
  <button class="ghost" id="clearAll">Clear / মুছুন</button>
 </div>
 
@@ -365,6 +366,32 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
  fitPage();
  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fitPage)}
  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+ var installBtn=document.getElementById('installApp'), deferredPrompt=null;
+ var isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ var isIos=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
+ if(installBtn&&!isStandalone&&isIos){installBtn.hidden=false}
+ window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  if(installBtn&&!isStandalone){installBtn.hidden=false}
+ });
+ window.addEventListener('appinstalled',function(){
+  deferredPrompt=null;
+  if(installBtn){installBtn.hidden=true}
+ });
+ if(installBtn){
+  installBtn.addEventListener('click',function(){
+   if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(choice){
+     if(choice&&choice.outcome==='accepted'){installBtn.hidden=true}
+     deferredPrompt=null;
+    });
+   }else if(isIos){
+    alert('iPhone/iPad-এ অ্যাপ হিসেবে ইনস্টল করতে Safari-র Share বাটনে (↑) ট্যাপ করে "Add to Home Screen" সিলেক্ট করুন।');
+   }
+  });
+ }
 })();
 </script>
 </body>
