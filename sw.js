@@ -1,11 +1,13 @@
-var CACHE = 'leaveform-v1';
+var CACHE = 'leaveform-v2';
 var ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './favicon.svg',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './logo.png',
+  './og-image.png'
 ];
 
 self.addEventListener('install', function (e) {

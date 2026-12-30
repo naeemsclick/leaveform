@@ -11,6 +11,18 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <title>Leave Application Form / ছুটির আবেদন ফরম</title>
+<meta name="description" content="Leave Application Form / ছুটির আবেদন ফরম — 313 Properties Limited">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://leaveform.313ltd.com/">
+<meta property="og:title" content="Leave Application Form / ছুটির আবেদন ফরম">
+<meta property="og:description" content="313 Properties Limited — Online A4 Leave Application Form">
+<meta property="og:image" content="https://leaveform.313ltd.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Leave Application Form / ছুটির আবেদন ফরম">
+<meta name="twitter:description" content="313 Properties Limited — Online A4 Leave Application Form">
+<meta name="twitter:image" content="https://leaveform.313ltd.com/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
@@ -201,11 +213,13 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
   try{
    var d=JSON.parse(localStorage.getItem(KEY)||'{}');
    fields.forEach(function(f){if(f.dataset.k in d){if(f.type==='checkbox')f.checked=d[f.dataset.k];else f.value=d[f.dataset.k]}});
-   var l=localStorage.getItem(LOGO); if(l)setLogo(l);
-  }catch(e){}
+   var l=localStorage.getItem(LOGO);
+   if(l==='__none__'){img.removeAttribute('src');box.classList.remove('has')}
+   else{setLogo(l||'logo.png')}
+  }catch(e){setLogo('logo.png')}
  }
  function setLogo(src){img.src=src;box.classList.add('has')}
- function clearLogo(){img.removeAttribute('src');box.classList.remove('has');try{localStorage.removeItem(LOGO)}catch(e){}}
+ function clearLogo(){img.removeAttribute('src');box.classList.remove('has');try{localStorage.setItem(LOGO,'__none__')}catch(e){}}
  function readLogo(file){
   if(!file)return;
   var r=new FileReader();
