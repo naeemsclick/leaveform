@@ -247,12 +247,60 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
   var clean=nm.trim().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'-');
   return (dt?dt+'-':'')+'Leave-Application'+(clean?'-'+clean:'');
  }
+ var SB_URL='https://weekuuyxyshupfgczwca.supabase.co';
+ var SB_KEY='sb_publishable_ZLBZXQioqsAQ50c-L7iwsA_5If-gDS4';
+ function val(k){var el=document.querySelector('[data-k="'+k+'"]');return el?el.value.trim():''}
+ function extractYear(raw){
+  var bn={'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+  var s=(raw||'').replace(/[০-৯]/g,function(c){return bn[c]});
+  var m=s.match(/\b(19|20)\d{2}\b/);
+  return m?parseInt(m[0],10):new Date().getFullYear();
+ }
+ function submitToSupabase(actionType){
+  try{
+   var types=[];
+   ['t1','t2','t3','t4'].forEach(function(k){
+    var cb=document.querySelector('[data-k="'+k+'"]');
+    if(cb&&cb.checked&&cb.parentNode){types.push(cb.parentNode.textContent.trim())}
+   });
+   var adate=val('adate'), fdate=val('date');
+   var payload={
+    year:extractYear(adate||fdate||val('start')),
+    action_type:actionType,
+    app_no:val('appno'),
+    form_date:fdate,
+    employee_name:val('name'),
+    employee_id:val('eid'),
+    designation:val('desig'),
+    department:val('dept'),
+    phone:val('phone'),
+    application_date:adate,
+    leave_types:types.join(', '),
+    start_date:val('start'),
+    end_date:val('end'),
+    total_days:val('days'),
+    reason:val('reason'),
+    backup_name:val('bname'),
+    handover_date:val('hdate'),
+    handover_to:val('hto'),
+    backup_consent:val('bsig')
+   };
+   fetch(SB_URL+'/rest/v1/leave_submissions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Prefer':'return=minimal'},
+    body:JSON.stringify(payload),
+    keepalive:true
+   }).catch(function(){});
+  }catch(e){}
+ }
  document.getElementById('printFilled').addEventListener('click',function(){
+  submitToSupabase('print_filled');
   document.title=getPdfTitle();
   window.print();
  });
  function unblank(){document.body.classList.remove('blank');document.title=BASE_TITLE}
  document.getElementById('printBlank').addEventListener('click',function(){
+  submitToSupabase('print_blank');
   document.title='Leave-Application-Blank';
   document.body.classList.add('blank');
   setTimeout(function(){window.print();setTimeout(unblank,1500)},50);
@@ -310,6 +358,7 @@ input[type=text],textarea{-webkit-text-fill-color:#000;opacity:1}
  /* Direct PDF download (works on mobile & desktop) */
  var pdfBtn=document.getElementById('savePdf');
  pdfBtn.addEventListener('click',function(){
+  submitToSupabase('save_pdf');
   if(!window.html2canvas||!window.jspdf){window.print();return;}
   var origLabel=pdfBtn.textContent;
   pdfBtn.disabled=true;

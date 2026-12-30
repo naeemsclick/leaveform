@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Leave Applications Admin / অ্যাডমিন প্যানেল</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f4f5;--card:#fff;--ink:#111;--muted:#555;--line:#d4d4d8;--dark:#000}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Poppins','Noto Serif Bengali',sans-serif;font-size:13.5px}
+.topbar{position:sticky;top:0;z-index:10;background:var(--dark);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.brand img{width:28px;height:28px;border-radius:6px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn{font:500 12.5px 'Poppins','Noto Serif Bengali',sans-serif;padding:7px 13px;border-radius:5px;border:1px solid #fff;background:#fff;color:#000;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn.ghost{background:#000;color:#fff}
+.btn.danger{background:#fff;color:#b91c1c;border-color:#b91c1c}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 14px}
+.login-box{max-width:400px;margin:50px auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.login-box h1{margin:0 0 6px;font-size:19px}
+.login-box p{margin:0 0 18px;color:var(--muted);font-size:12.5px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:600;margin-bottom:5px}
+.field input{width:100%;padding:9px 11px;border:1px solid #a1a1aa;border-radius:6px;font:inherit;outline:0}
+.field input:focus{border-color:#000}
+.err{color:#b91c1c;font-size:12px;margin:8px 0 0;min-height:16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat span{font-size:11.5px;color:var(--muted);display:block}
+.stat b{font-size:22px;font-weight:700}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.filters input,.filters select{padding:8px 10px;border:1px solid #a1a1aa;border-radius:6px;font:inherit;background:#fff;color:#000}
+.filters input{flex:1 1 220px;min-width:160px}
+.table-card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:780px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#18181b;color:#fff;font-weight:600;font-size:12px;white-space:nowrap}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover{background:#f4f4f5}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid #000}
+.badge.save_pdf{background:#000;color:#fff}
+.badge.print_filled{background:#fff;color:#000}
+.badge.print_blank{background:#e4e4e7;color:#111;border-color:#71717a}
+.empty{padding:36px 14px;text-align:center;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal-bg[hidden]{display:none}
+.modal{background:#fff;width:100%;max-width:700px;max-height:90vh;overflow-y:auto;border-radius:10px;border:1px solid #000;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.modal-head{position:sticky;top:0;background:#000;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head h2{margin:0;font-size:15px}
+.modal-body{padding:16px}
+.sec-title{background:#1f1f1f;color:#fff;font-size:12px;font-weight:600;padding:6px 10px;margin:12px 0 8px;border-radius:4px}
+.sec-title:first-child{margin-top:0}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.detail-item{border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:#fafafa}
+.detail-item.full{grid-column:1/-1}
+.detail-item small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.detail-item div{font-weight:500;white-space:pre-wrap;word-break:break-word}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+@media (max-width:720px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .detail-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+ <div class="brand">
+  <img src="icon-192.png" alt="LF">
+  <span>Leave Applications Admin</span>
+ </div>
+ <div class="actions">
+  <a class="btn ghost" href="./">Open Form</a>
+  <button class="btn ghost" id="refreshBtn" hidden>Refresh</button>
+  <button class="btn" id="csvBtn" hidden>Export CSV</button>
+  <button class="btn ghost" id="logoutBtn" hidden>Logout</button>
+ </div>
+</div>
+
+<div class="wrap">
+ <div class="login-box" id="loginView">
+  <h1>Admin Login / অ্যাডমিন লগইন</h1>
+  <p>Supabase-এ তৈরি আপনার ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+  <form id="loginForm">
+   <div class="field"><label>Email</label><input type="email" id="email" required autocomplete="email"></div>
+   <div class="field"><label>Password</label><input type="password" id="password" required autocomplete="current-password"></div>
+   <button class="btn" type="submit" id="loginBtn" style="width:100%;justify-content:center;background:#000;color:#fff;padding:10px">Login</button>
+   <div class="err" id="loginErr"></div>
+  </form>
+ </div>
+
+ <div id="dashView" hidden>
+  <div class="stats">
+   <div class="stat"><span>Total Records</span><b id="stTotal">0</b></div>
+   <div class="stat"><span>Save PDF</span><b id="stPdf">0</b></div>
+   <div class="stat"><span>Print Filled</span><b id="stFilled">0</b></div>
+   <div class="stat"><span>Print Blank</span><b id="stBlank">0</b></div>
+  </div>
+
+  <div class="filters">
+   <input type="text" id="qSearch" placeholder="Search name, ID, reason, backup person...">
+   <select id="fYear"><option value="">All Years</option></select>
+   <select id="fDept"><option value="">All Departments</option></select>
+   <select id="fAction">
+    <option value="">All Actions</option>
+    <option value="save_pdf">Save PDF</option>
+    <option value="print_filled">Print Filled</option>
+    <option value="print_blank">Print Blank</option>
+   </select>
+  </div>
+
+  <div class="table-card">
+   <div class="table-scroll">
+    <table>
+     <thead>
+      <tr>
+       <th>#</th>
+       <th>Submitted</th>
+       <th>Year</th>
+       <th>Employee Name</th>
+       <th>ID</th>
+       <th>Department</th>
+       <th>Leave Type</th>
+       <th>Dates / Days</th>
+       <th>Action</th>
+      </tr>
+     </thead>
+     <tbody id="tbody"></tbody>
+    </table>
+   </div>
+   <div class="empty" id="emptyMsg" hidden>কোনো তথ্য পাওয়া যায়নি।</div>
+  </div>
+ </div>
+</div>
+
+<div class="modal-bg" id="modalBg" hidden>
+ <div class="modal" role="dialog" aria-modal="true">
+  <div class="modal-head">
+   <h2 id="modalTitle">Application Details</h2>
+   <button class="btn ghost" id="closeModal" type="button">✕</button>
+  </div>
+  <div class="modal-body" id="modalBody"></div>
+  <div class="modal-foot">
+   <button class="btn danger" id="deleteBtn" type="button">Delete Record</button>
+   <button class="btn" id="closeModal2" type="button" style="background:#000;color:#fff">Close</button>
+  </div>
+ </div>
+</div>
+
+<script>
+(function(){
+ var SB_URL='https://weekuuyxyshupfgczwca.supabase.co';
+ var SB_KEY='sb_publishable_ZLBZXQioqsAQ50c-L7iwsA_5If-gDS4';
+ var sb=window.supabase.createClient(SB_URL,SB_KEY);
+
+ var loginView=document.getElementById('loginView'), dashView=document.getElementById('dashView');
+ var refreshBtn=document.getElementById('refreshBtn'), csvBtn=document.getElementById('csvBtn'), logoutBtn=document.getElementById('logoutBtn');
+ var loginForm=document.getElementById('loginForm'), loginErr=document.getElementById('loginErr'), loginBtn=document.getElementById('loginBtn');
+ var qSearch=document.getElementById('qSearch'), fYear=document.getElementById('fYear'), fDept=document.getElementById('fDept'), fAction=document.getElementById('fAction');
+ var tbody=document.getElementById('tbody'), emptyMsg=document.getElementById('emptyMsg');
+ var modalBg=document.getElementById('modalBg'), modalBody=document.getElementById('modalBody'), modalTitle=document.getElementById('modalTitle'), deleteBtn=document.getElementById('deleteBtn');
+
+ var allRows=[], filteredRows=[], activeRow=null;
+
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function fmtTime(iso){try{return new Date(iso).toLocaleString()}catch(e){return iso||''}}
+ function actionLabel(a){return a==='save_pdf'?'Save PDF':a==='print_filled'?'Print Filled':a==='print_blank'?'Print Blank':(a||'')}
+
+ function setAuthed(on){
+  loginView.hidden=on; dashView.hidden=!on;
+  refreshBtn.hidden=!on; csvBtn.hidden=!on; logoutBtn.hidden=!on;
+ }
+
+ function populateFilterOptions(){
+  var years={}, depts={};
+  allRows.forEach(function(r){
+   if(r.year)years[r.year]=1;
+   if(r.department&&r.department.trim())depts[r.department.trim()]=1;
+  });
+  var curY=fYear.value, curD=fDept.value;
+  fYear.innerHTML='<option value="">All Years</option>'+Object.keys(years).sort(function(a,b){return b-a}).map(function(y){return '<option value="'+esc(y)+'">'+esc(y)+'</option>'}).join('');
+  fDept.innerHTML='<option value="">All Departments</option>'+Object.keys(depts).sort().map(function(d){return '<option value="'+esc(d)+'">'+esc(d)+'</option>'}).join('');
+  fYear.value=curY; fDept.value=curD;
+ }
+
+ function render(){
+  var q=qSearch.value.trim().toLowerCase(), y=fYear.value, d=fDept.value, a=fAction.value;
+  filteredRows=allRows.filter(function(r){
+   if(y&&String(r.year)!==y)return false;
+   if(d&&(r.department||'').trim()!==d)return false;
+   if(a&&r.action_type!==a)return false;
+   if(q){
+    var hay=[r.employee_name,r.employee_id,r.designation,r.department,r.phone,r.reason,r.backup_name,r.handover_to,r.app_no].join(' ').toLowerCase();
+    if(hay.indexOf(q)===-1)return false;
+   }
+   return true;
+  });
+
+  document.getElementById('stTotal').textContent=filteredRows.length;
+  document.getElementById('stPdf').textContent=filteredRows.filter(function(r){return r.action_type==='save_pdf'}).length;
+  document.getElementById('stFilled').textContent=filteredRows.filter(function(r){return r.action_type==='print_filled'}).length;
+  document.getElementById('stBlank').textContent=filteredRows.filter(function(r){return r.action_type==='print_blank'}).length;
+
+  emptyMsg.hidden=filteredRows.length>0;
+  tbody.innerHTML=filteredRows.map(function(r,idx){
+   var dates=[r.start_date,r.end_date].filter(Boolean).join(' → ');
+   if(r.total_days)dates+=(dates?' ':'')+'('+r.total_days+'d)';
+   return '<tr data-idx="'+idx+'">'
+    +'<td>'+(idx+1)+'</td>'
+    +'<td>'+esc(fmtTime(r.created_at))+'</td>'
+    +'<td>'+esc(r.year)+'</td>'
+    +'<td><b>'+esc(r.employee_name||'—')+'</b>'+(r.designation?'<br><small style="color:#555">'+esc(r.designation)+'</small>':'')+'</td>'
+    +'<td>'+esc(r.employee_id||'—')+'</td>'
+    +'<td>'+esc(r.department||'—')+'</td>'
+    +'<td>'+esc(r.leave_types||'—')+'</td>'
+    +'<td>'+esc(dates||'—')+'</td>'
+    +'<td><span class="badge '+esc(r.action_type)+'">'+esc(actionLabel(r.action_type))+'</span></td>'
+    +'</tr>';
+  }).join('');
+ }
+
+ function item(label,val,full){
+  return '<div class="detail-item'+(full?' full':'')+'"><small>'+esc(label)+'</small><div>'+esc(val||'—')+'</div></div>';
+ }
+
+ function openModal(r){
+  activeRow=r;
+  modalTitle.textContent=(r.employee_name||'Employee')+' — Full Details';
+  modalBody.innerHTML=
+   '<div class="sec-title">SUBMISSION INFO / জমার তথ্য</div>'
+   +'<div class="detail-grid">'
+   +item('Submitted At',fmtTime(r.created_at))
+   +item('Action / Year',actionLabel(r.action_type)+' | '+r.year)
+   +item('Application No',r.app_no)
+   +item('Header Date',r.form_date)
+   +'</div>'
+   +'<div class="sec-title">1. EMPLOYEE DETAILS / কর্মচারীর বিবরণ</div>'
+   +'<div class="detail-grid">'
+   +item('Employee Name / নাম',r.employee_name)
+   +item('Employee ID / আইডি',r.employee_id)
+   +item('Designation / পদবী',r.designation)
+   +item('Department / বিভাগ',r.department)
+   +item('Contact Number / মোবাইল',r.phone)
+   +item('Application Date / তারিখ',r.application_date)
+   +'</div>'
+   +'<div class="sec-title">2. LEAVE DETAILS / ছুটির বিবরণ</div>'
+   +'<div class="detail-grid">'
+   +item('Leave Type / ছুটির ধরন',r.leave_types,true)
+   +item('Start Date / শুরু',r.start_date)
+   +item('End Date / শেষ',r.end_date)
+   +item('Total Days / মোট দিন',r.total_days,true)
+   +item('Reason for Leave / ছুটির কারণ',r.reason,true)
+   +'</div>'
+   +'<div class="sec-title">3. WORK HANDOVER & BACKUP PLAN / ব্যাকআপ পরিকল্পনা</div>'
+   +'<div class="detail-grid">'
+   +item('Backup Person Name / বিকল্প কর্মী',r.backup_name)
+   +item('Handover Date / হস্তান্তরের তারিখ',r.handover_date)
+   +item('Duties Handover To / কাজ হস্তান্তর',r.handover_to)
+   +item('Backup Consent / সম্মতি',r.backup_consent)
+   +'</div>';
+  modalBg.hidden=false;
+ }
+
+ function loadData(){
+  refreshBtn.disabled=true;
+  sb.from('leave_submissions').select('*').order('created_at',{ascending:false}).limit(1000).then(function(res){
+   refreshBtn.disabled=false;
+   if(res.error){alert('Error loading data: '+res.error.message);return;}
+   allRows=res.data||[];
+   populateFilterOptions();
+   render();
+  });
+ }
+
+ tbody.addEventListener('click',function(e){
+  var tr=e.target.closest('tr[data-idx]');
+  if(!tr)return;
+  var r=filteredRows[Number(tr.dataset.idx)];
+  if(r)openModal(r);
+ });
+
+ function closeModal(){modalBg.hidden=true;activeRow=null}
+ document.getElementById('closeModal').addEventListener('click',closeModal);
+ document.getElementById('closeModal2').addEventListener('click',closeModal);
+ modalBg.addEventListener('click',function(e){if(e.target===modalBg)closeModal()});
+
+ deleteBtn.addEventListener('click',function(){
+  if(!activeRow)return;
+  if(!confirm('এই রেকর্ডটি স্থায়ীভাবে ডিলিট করবেন?'))return;
+  deleteBtn.disabled=true;
+  sb.from('leave_submissions').delete().eq('id',activeRow.id).then(function(res){
+   deleteBtn.disabled=false;
+   if(res.error){alert('Delete failed: '+res.error.message);return;}
+   allRows=allRows.filter(function(x){return x.id!==activeRow.id});
+   closeModal();
+   populateFilterOptions();
+   render();
+  });
+ });
+
+ csvBtn.addEventListener('click',function(){
+  var cols=['created_at','year','action_type','app_no','form_date','employee_name','employee_id','designation','department','phone','application_date','leave_types','start_date','end_date','total_days','reason','backup_name','handover_date','handover_to','backup_consent'];
+  var lines=[cols.join(',')];
+  filteredRows.forEach(function(r){
+   lines.push(cols.map(function(c){return '"'+String(r[c]==null?'':r[c]).replace(/"/g,'""')+'"'}).join(','));
+  });
+  var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='leave-submissions-'+(fYear.value||'all')+'.csv';
+  a.click();
+ });
+
+ [qSearch,fYear,fDept,fAction].forEach(function(el){
+  el.addEventListener('input',render);
+  el.addEventListener('change',render);
+ });
+ refreshBtn.addEventListener('click',loadData);
+
+ loginForm.addEventListener('submit',function(e){
+  e.preventDefault();
+  loginErr.textContent='';
+  loginBtn.disabled=true;
+  sb.auth.signInWithPassword({
+   email:document.getElementById('email').value.trim(),
+   password:document.getElementById('password').value
+  }).then(function(res){
+   loginBtn.disabled=false;
+   if(res.error){loginErr.textContent=res.error.message;return;}
+   setAuthed(true);
+   loadData();
+  });
+ });
+
+ logoutBtn.addEventListener('click',function(){
+  sb.auth.signOut().then(function(){setAuthed(false);allRows=[]});
+ });
+
+ sb.auth.getSession().then(function(res){
+  var has=res.data&&res.data.session;
+  setAuthed(!!has);
+  if(has)loadData();
+ });
+})();
+</script>
+</body>
+</html>
